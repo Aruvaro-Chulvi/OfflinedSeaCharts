@@ -73,7 +73,9 @@ def main(tag: str) -> None:
                          ensure_ascii=False, separators=(",", ":")).encode("utf-8")
         data = gzip.compress(raw, 9, mtime=0)
         (out / name).write_bytes(data)
-        man["packs"][iso] = {"file": name, "size": len(data), "md5": hashlib.md5(data).hexdigest(), "count": len(items)}
+        # SHA-256 además de MD5 (auditoría de Offlined 2026-12-08, D5): Offlined comprueba SHA-256 si está y MD5 si no, así las versiones antiguas siguen funcionando
+        man["packs"][iso] = {"file": name, "size": len(data), "md5": hashlib.md5(data).hexdigest(),
+                             "sha256": hashlib.sha256(data).hexdigest(), "count": len(items)}
     (out / "manifest.json").write_text(json.dumps(man, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     total = sum(p["size"] for p in man["packs"].values())
     print(f"{len(man['packs'])} países · {total / 1e6:.0f} MB → {out}")
